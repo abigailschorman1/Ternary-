@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Values Survey</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+  <h2>Values Survey</h2>
+
+  <h3>Present (Today)</h3>
+  <div id="plot1" style="width:400px;height:400px;"></div>
+
+  <div>
+    A: <input id="a1" type="number" step="0.01" value="0.3"> 
+    B: <input id="b1" type="number" step="0.01" value="0.3"> 
+    C: <input id="c1" type="number" step="0.01" value="0.4">
+    <button onclick="updatePlot('plot1', 'a1', 'b1', 'c1')">Update Plot</button>
+  </div>
+
+  <h3>Future (2075)</h3>
+  <div id="plot2" style="width:400px;height:400px;"></div>
+
+  <div>
+    A: <input id="a2" type="number" step="0.01" value="0.3"> 
+    B: <input id="b2" type="number" step="0.01" value="0.3"> 
+    C: <input id="c2" type="number" step="0.01" value="0.4">
+    <button onclick="updatePlot('plot2', 'a2', 'b2', 'c2')">Update Plot</button>
+  </div>
+
+  <p>Email: <input id="email"> <button onclick="submitData()">Submit</button></p>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyW7ecasO6UNmDl43XhoXDxbSATDYKEGefREvufavpbl8CxK3PRB5YftDx4hroKdjOsHQ/exec";
+
+    // Draw the two plots
+    function makePlot(divId, a, b, c){
+      Plotly.newPlot(divId, [{
+        type:'scatterternary',
+        mode:'markers',
+        a:[a], b:[b], c:[c],
+        marker:{size:12, color:'blue'}
+      }], {
+        ternary:{aaxis:{title:'A'}, baxis:{title:'B'}, caxis:{title:'C'}},
+        margin:{t:20,l:20,r:20,b:20}
+      });
+    }
+
+    makePlot('plot1', 0.3,0.3,0.4);
+    makePlot('plot2', 0.3,0.3,0.4);
+
+    // Update the plots manually
+    function updatePlot(divId, aId, bId, cId){
+      const a = parseFloat(document.getElementById(aId).value);
+      const b = parseFloat(document.getElementById(bId).value);
+      const c = parseFloat(document.getElementById(cId).value);
+      if(Math.abs(a+b+c-1) > 0.01){
+        alert("Values must add up to 1.0");
+        return;
+      }
+      makePlot(divId, a,b,c);
+    }
+
+    async function submitData(){
+      const email = document.getElementById('email').value;
+      if(!email){alert('Enter your email');return;}
+
+      const a1 = parseFloat(document.getElementById('a1').value);
+      const b1 = parseFloat(document.getElementById('b1').value);
+      const c1 = parseFloat(document.getElementById('c1').value);
+      const a2 = parseFloat(document.getElementById('a2').value);
+      const b2 = parseFloat(document.getElementById('b2').value);
+      const c2 = parseFloat(document.getElementById('c2').value);
+
+      await fetch(SCRIPT_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({email, plotType:'present', a:a1, b:b1, c:c1})
+      });
+      await fetch(SCRIPT_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({email, plotType:'future', a:a2, b:b2, c:c2})
+      });
+      alert('Thanks! Your answers are saved.');
+    }
+  </script>
+</body>
+</html>
